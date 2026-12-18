@@ -1,0 +1,29 @@
+{
+  "migIndex": 1,
+  "data": [
+    {
+      "path": "assets/fonts/JetBrainsMono-Medium.ttf",
+      "sha1": "0aa2f161a0e2a13fa396e1fc6d08f5fffc787374"
+    },
+    {
+      "path": "assets/fonts/JetBrainsMono-Regular.ttf",
+      "sha1": "072ed51d21ffabea053627413c2d377922497ec7"
+    },
+    {
+      "path": "assets/fonts/SpaceGrotesk-Bold.ttf",
+      "sha1": "508cdd0ca9a5f3bc1b063711007da0b96610a538"
+    },
+    {
+      "path": "assets/fonts/SpaceGrotesk-Medium.ttf",
+      "sha1": "d344e744249299f314d4da7add21610fa73e5c62"
+    },
+    {
+      "path": "assets/fonts/SpaceGrotesk-Regular.ttf",
+      "sha1": "219adaeedf0d4fe50e4d75e512d87f7c0813792a"
+    },
+    {
+      "path": "assets/fonts/SpaceGrotesk-SemiBold.ttf",
+      "sha1": "3d2579027db1e2b95e6a279623f9adbdfd96ebb8"
+    }
+  ]
+}

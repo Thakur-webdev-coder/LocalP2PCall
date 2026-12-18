@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">LocalP2PCall</string>
+    <string name="call_notification_channel_name">Active call</string>
+    <string name="call_notification_channel_description">Keeps camera and microphone available while a local call is in progress.</string>
+    <string name="call_notification_title">Local P2P call</string>
+    <string name="call_notification_text">In call with %1$s</string>
 </resources>

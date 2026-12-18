@@ -1,113 +1,88 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Local P2P Call
 
-# Getting Started
+Android-only peer video on the same Wi‑Fi or hotspot. No cloud. No STUN. Devices talk to each other over NSD discovery (or a typed IP and port), a local TCP signaling channel, and WebRTC with an empty ICE server list.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## Stack
 
-## Step 1: Start Metro
+- React Native 0.89, TypeScript
+- Kotlin TurboModule (`NativeLocalP2P`) for NSD, TCP, audio routing, and the call foreground service
+- `react-native-webrtc` for camera, microphone, and the peer connection
+- Signaling: newline-delimited JSON over TCP (default port **7070**)
+- Discovery: Android NSD service type `_localp2pcall._tcp.`
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## Requirements
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+- Node **22** (see `.nvmrc`)
+- JDK **17**
+- Android SDK 36, a device or emulator on API 24+
+- Two Android devices on the **same Wi‑Fi or hotspot** for a real call
 
 ```sh
-# Using npm
+nvm use
+npm install
+```
+
+If Android Studio cannot find `node`, set `nodejs.dir` in `android/local.properties` to the Node 22 `bin` directory (that file is machine-local and is not committed).
+
+## Run from source
+
+```sh
 npm start
-
-# OR using Yarn
-yarn start
-```
-
-## Step 2: Build and run your app
-
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
-
-```sh
-# Using npm
 npm run android
-
-# OR using Yarn
-yarn android
 ```
 
-### iOS
-
-New apps use Swift Package Manager (SPM) for iOS dependencies. `init` sets this up for you, so you do not need CocoaPods or `pod install`.
+Checks:
 
 ```sh
-# Using npm
-npm run ios
-
-# OR using Yarn
-yarn ios
+npm run typecheck
+npm test
 ```
 
-When you add or remove a native library, the next iOS build picks up the change. To refresh the Swift Package Manager setup by hand, run:
+## Release APK
+
+A release APK for sideloading is built with the debug keystore (fine for assignment testing, not for Play Store):
 
 ```sh
-npx react-native spm update
+cd android
+./gradlew assembleRelease
 ```
 
-If `init` printed a warning that the Swift Package Manager setup failed, run this command in the project folder, then try again:
+Output:
+
+`android/app/build/outputs/apk/release/app-release.apk`
+
+Install on each phone (USB debugging on):
 
 ```sh
-npx react-native spm add --deintegrate
+adb install -r android/app/build/outputs/apk/release/app-release.apk
 ```
 
-#### Using CocoaPods instead
+Or copy the APK to the phone and open it. Allow installs from unknown sources if Android asks.
 
-To create a new app with CocoaPods, add `--skip-spm` to the `init` command:
+## How to place a call
 
-```sh
-npx @react-native-community/cli@latest init MyApp --skip-spm
-```
+1. Both phones join the same Wi‑Fi, or one starts a hotspot and the other joins it.
+2. On each phone, enter a device name (at least 2 characters) and allow camera, microphone, and nearby-device access. Notifications are optional.
+3. **Host:** open Host and tap **Start hosting**. The screen shows the LAN IP and port (usually `7070`).
+4. **Client:** open Client.
+   - **Start discovery** and tap a host when it appears, or
+   - **Manual fallback:** type the Host IP and port, then **Connect manually**.
+5. Host taps **Accept**. Both enter the call. Use mute, camera, flip, speaker/phone, and end.
 
-To switch an existing app from Swift Package Manager to CocoaPods, run:
+If discovery stays empty, use manual fallback. Some routers and hotspots block NSD. The TCP call path is the same either way.
 
-```sh
-npx react-native spm deinit
-bundle install
-cd ios && bundle exec pod install
-```
+## Project map
 
-With CocoaPods, run `bundle exec pod install` again each time you update your native dependencies. For more information, see the [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+| Area | Where |
+| --- | --- |
+| Screens | `src/screens` |
+| WebRTC session | `src/services/webrtc/WebRtcSession.ts` |
+| Call state machine | `src/state/callStateMachine.ts` |
+| Signaling codec | `src/services/signaling/messageCodec.ts` |
+| TurboModule spec | `specs/NativeLocalP2P.ts` |
+| Kotlin | `android/app/src/main/java/com/localp2pcall/localp2p` |
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+## Docs
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
-
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+- [Architecture and signaling flow](docs/ARCHITECTURE.md)
+- [Connection handling, lifecycle, limitations](docs/NOTES.md)

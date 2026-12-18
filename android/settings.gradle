@@ -1,6 +1,46 @@
 pluginManagement { includeBuild("../node_modules/@react-native/gradle-plugin") }
 plugins { id("com.facebook.react.settings") }
-extensions.configure(com.facebook.react.ReactSettingsExtension){ ex -> ex.autolinkLibrariesFromCommand() }
+
+def resolveNodeBinDir() {
+  def localPropsFile = new File(settingsDir, "local.properties")
+  if (localPropsFile.exists()) {
+    def props = new Properties()
+    localPropsFile.withInputStream { props.load(it) }
+    def configured = props.getProperty("nodejs.dir")
+    if (configured != null && !configured.trim().isEmpty()) {
+      return configured.trim()
+    }
+  }
+
+  // Prefer the project's .nvmrc Node when Android Studio has no PATH.
+  def nvmrc = new File(settingsDir, "../.nvmrc")
+  if (nvmrc.exists()) {
+    def version = nvmrc.text.trim()
+    def nvmDir = new File(System.getProperty("user.home"), ".nvm/versions/node/v${version}/bin")
+    if (new File(nvmDir, "node").exists()) {
+      return nvmDir.absolutePath
+    }
+  }
+
+  def candidates = [
+    "/opt/homebrew/bin",
+    "/usr/local/bin",
+  ]
+  for (dir in candidates) {
+    if (new File(dir, "npx").exists() && new File(dir, "node").exists()) {
+      return dir
+    }
+  }
+  return null
+}
+
+def nodeBinDir = resolveNodeBinDir()
+def npxCommand = nodeBinDir != null ? ["${nodeBinDir}/npx", "@react-native-community/cli", "config"] : ["npx", "@react-native-community/cli", "config"]
+
+extensions.configure(com.facebook.react.ReactSettingsExtension) { ex ->
+  ex.autolinkLibrariesFromCommand(npxCommand)
+}
+
 rootProject.name = 'LocalP2PCall'
 include ':app'
 includeBuild('../node_modules/@react-native/gradle-plugin')

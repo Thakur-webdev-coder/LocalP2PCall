@@ -1,18 +1,23 @@
 buildscript {
     ext {
-        buildToolsVersion = "37.0.0"
+        // AGP 9.0.x max supported API is 36.x (Android Studio on this machine caps at AGP 9.0.0).
+        buildToolsVersion = "36.0.0"
         minSdkVersion = 24
-        compileSdkVersion = 37
-        targetSdkVersion = 37
+        compileSdkVersion = 36
+        targetSdkVersion = 36
         ndkVersion = "28.2.13676358"
         kotlinVersion = "2.3.21"
+        // Lets libraries like react-native-svg resolve RN without spawning `node`
+        // (Android Studio Gradle often has no Node on PATH).
+        REACT_NATIVE_NODE_MODULES_DIR = new File(rootDir, "../node_modules/react-native").canonicalPath
     }
     repositories {
         google()
         mavenCentral()
     }
     dependencies {
-        classpath("com.android.tools.build:gradle")
+        // Pin below React Native's default AGP 9.2.1 so Android Studio (AGP ≤ 9.0.0) can sync.
+        classpath("com.android.tools.build:gradle:9.0.0")
         classpath("com.facebook.react:react-native-gradle-plugin")
         classpath("org.jetbrains.kotlin:kotlin-gradle-plugin")
     }
